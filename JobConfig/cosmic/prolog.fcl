@@ -361,12 +361,17 @@ CosmicSplit : {
   # regions: a square of half-width 950 mm reached them at its corners, where soft split copies then
   # survived as families (x1.6 per file). This costs x1.2 in CPU. A plane cut is true where
   # (x - point) . normal >= 0.
-  # Inside the DS cryostat and the downstream end of TS5 (an octagonal prism of apothem 1330 mm about the DS
-  # axis, Mu2e z 2929-14139 mm) the kill also spares particles made by e+-/gamma EM processes (Mu2eG4 cut
-  # notCreatorProcess): an electron's own delta rays, bremsstrahlung photons and their conversions, which
-  # put about 4 extra hits on each stock track. Soft particles made by muons (the split copies) or hadrons
-  # are still killed there. With the 0.01 mm tracker cut this costs x2.4 in stage-2 CPU per particle. Soft
-  # particles made outside the prism are still killed, so hit-level studies of those need S2Resampler.fcl.
+  # Inside the DS bore (an octagonal prism of apothem 950 mm about the DS axis, Mu2e z 2929-14139 mm) and,
+  # at the tracker's z (8539.5-11810.5 mm), out to the outer cryostat wall (apothem 1330 mm), the kill also
+  # spares particles made by e+-/gamma EM processes (Mu2eG4 cut notCreatorProcess): an electron's own delta
+  # rays, bremsstrahlung photons and their conversions, which put about 4 extra hits on each stock track. Soft
+  # particles made by muons (the split copies) or hadrons are still killed there. Soft particles made
+  # elsewhere are still killed, so hit-level studies of those need S2Resampler.fcl. A second cut kills
+  # gammas and e+- below 1 MeV everywhere except inside the tracker (an octagonal prism of apothem 850.1 mm,
+  # Mu2e z 8539.5-11810.5 mm) and the calorimeter octagon above: they cannot reach either. Against the whole
+  # DS cryostat as the exemption region and no 1 MeV cut, this takes 0.59 of the stage-2 CPU per particle on
+  # one node, and a grid batch of 4e8 particles kept the official CosmicSignal rates (set 89 at 94-127 MeV/c
+  # 1.01 +- 0.06 of MDC2025be) and the tracker hits of the reconstructed tracks.
   softKillCut : {
     type : union
     pars : [
@@ -387,16 +392,61 @@ CosmicSplit : {
             ] },
           { type : union pars : [
               { type : notCreatorProcess pars : [ "eIoni", "eBrem", "conv", "compt", "phot", "annihil" ] },
-              { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 2929 ] },
-              { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 14139 ] },
-              { type : plane normal : [ 1, 0, 0 ] point : [ -2574, 0, 0 ] },
-              { type : plane normal : [ 0.707107, 0.707107, 0 ] point : [ -2963.55, 940.45, 0 ] },
-              { type : plane normal : [ 0, 1, 0 ] point : [ -3904, 1330, 0 ] },
-              { type : plane normal : [ -0.707107, 0.707107, 0 ] point : [ -4844.45, 940.45, 0 ] },
-              { type : plane normal : [ -1, 0, 0 ] point : [ -5234, 0, 0 ] },
-              { type : plane normal : [ -0.707107, -0.707107, 0 ] point : [ -4844.45, -940.45, 0 ] },
-              { type : plane normal : [ 0, -1, 0 ] point : [ -3904, -1330, 0 ] },
-              { type : plane normal : [ 0.707107, -0.707107, 0 ] point : [ -2963.55, -940.45, 0 ] }
+              { type : intersection pars : [
+                  { type : union pars : [     # outside the DS bore
+                      { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 2929 ] },
+                      { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 14139 ] },
+                      { type : plane normal : [ 1, 0, 0 ] point : [ -2954, 0, 0 ] },
+                      { type : plane normal : [ 0.707107, 0.707107, 0 ] point : [ -3232.25, 671.75, 0 ] },
+                      { type : plane normal : [ 0, 1, 0 ] point : [ -3904, 950, 0 ] },
+                      { type : plane normal : [ -0.707107, 0.707107, 0 ] point : [ -4575.75, 671.75, 0 ] },
+                      { type : plane normal : [ -1, 0, 0 ] point : [ -4854, 0, 0 ] },
+                      { type : plane normal : [ -0.707107, -0.707107, 0 ] point : [ -4575.75, -671.75, 0 ] },
+                      { type : plane normal : [ 0, -1, 0 ] point : [ -3904, -950, 0 ] },
+                      { type : plane normal : [ 0.707107, -0.707107, 0 ] point : [ -3232.25, -671.75, 0 ] }
+                    ] },
+                  { type : union pars : [     # outside the cryostat at the tracker's z
+                      { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },
+                      { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] },
+                      { type : plane normal : [ 1, 0, 0 ] point : [ -2574, 0, 0 ] },
+                      { type : plane normal : [ 0.707107, 0.707107, 0 ] point : [ -2963.55, 940.45, 0 ] },
+                      { type : plane normal : [ 0, 1, 0 ] point : [ -3904, 1330, 0 ] },
+                      { type : plane normal : [ -0.707107, 0.707107, 0 ] point : [ -4844.45, 940.45, 0 ] },
+                      { type : plane normal : [ -1, 0, 0 ] point : [ -5234, 0, 0 ] },
+                      { type : plane normal : [ -0.707107, -0.707107, 0 ] point : [ -4844.45, -940.45, 0 ] },
+                      { type : plane normal : [ 0, -1, 0 ] point : [ -3904, -1330, 0 ] },
+                      { type : plane normal : [ 0.707107, -0.707107, 0 ] point : [ -2963.55, -940.45, 0 ] }
+                    ] }
+                ] }
+            ] }
+        ] },
+      # gammas and e+- below 1 MeV outside the tracker and the calorimeter
+      { type : intersection pars : [
+          { type : kineticEnergy cut : 1.0 },
+          { type : pdgId pars : [ 22, 11, -11 ] },
+          { type : union pars : [     # outside the tracker
+              { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },
+              { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] },
+              { type : plane normal : [ 1, 0, 0 ] point : [ -3053.9, 0, 0 ] },
+              { type : plane normal : [ 0.707107, 0.707107, 0 ] point : [ -3302.89, 601.112, 0 ] },
+              { type : plane normal : [ 0, 1, 0 ] point : [ -3904, 850.1, 0 ] },
+              { type : plane normal : [ -0.707107, 0.707107, 0 ] point : [ -4505.11, 601.112, 0 ] },
+              { type : plane normal : [ -1, 0, 0 ] point : [ -4754.1, 0, 0 ] },
+              { type : plane normal : [ -0.707107, -0.707107, 0 ] point : [ -4505.11, -601.112, 0 ] },
+              { type : plane normal : [ 0, -1, 0 ] point : [ -3904, -850.1, 0 ] },
+              { type : plane normal : [ 0.707107, -0.707107, 0 ] point : [ -3302.89, -601.112, 0 ] }
+            ] },
+          { type : union pars : [     # outside the calorimeter octagon
+              { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 11842 ] },
+              { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 13220 ] },
+              { type : plane normal : [ 1, 0, 0 ] point : [ -3104, 0, 0 ] },
+              { type : plane normal : [ 0.707107, 0.707107, 0 ] point : [ -3338.31, 565.686, 0 ] },
+              { type : plane normal : [ 0, 1, 0 ] point : [ -3904, 800, 0 ] },
+              { type : plane normal : [ -0.707107, 0.707107, 0 ] point : [ -4469.69, 565.686, 0 ] },
+              { type : plane normal : [ -1, 0, 0 ] point : [ -4704, 0, 0 ] },
+              { type : plane normal : [ -0.707107, -0.707107, 0 ] point : [ -4469.69, -565.686, 0 ] },
+              { type : plane normal : [ 0, -1, 0 ] point : [ -3904, -800, 0 ] },
+              { type : plane normal : [ 0.707107, -0.707107, 0 ] point : [ -3338.31, -565.686, 0 ] }
             ] }
         ] },
       { type : inVolume pars : [ worldDirtBottom ] }

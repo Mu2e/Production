@@ -5,12 +5,13 @@
 # stage-1 e+- or gamma above CosmicSplitStage1MinMomentum enters Geant4 CosmicSplitStage1Copies times
 # (StepPointMCCopier), each copy with weight 1/copies.
 # Gammas, e+- and neutrons below 80 MeV are killed except around the calorimeter (CosmicSplit.softKillCut),
-# so only the copies that can matter for a conversion-like track are tracked; inside the DS cryostat those
-# made by e+-/gamma EM processes are kept, so tracks carry their tracker hits as in stock. The output therefore
-# serves the CosmicSignal selection only (SpillSplitter.fcl SignalOutput), not calorimeter, CRV or calibration
-# studies, and the job writes only the events that selection can use (CosmicSplitSignalCut): under 1% of them,
-# 3-4% of the bytes. FamilySplitCounter records per SubRun what FamilySplitSource needs for the stripped-event
-# weight before the cut.
+# so only the copies that can matter for a conversion-like track are tracked; inside the DS bore, and out to
+# the cryostat at the tracker's z, those made by e+-/gamma EM processes are kept, so tracks carry their tracker
+# hits as in stock; gammas and e+- below 1 MeV are killed outside the tracker and the calorimeter. The output
+# therefore serves the CosmicSignal selection only (SpillSplitter.fcl SignalOutput), not calorimeter, CRV or
+# calibration studies, and the job writes only the events that selection can use (CosmicSplitSignalCut): under
+# 1% of them, 3-4% of the bytes. FamilySplitCounter records per SubRun what FamilySplitSource needs for the
+# stripped-event weight before the cut.
 # Run S2FamilySplitMain.fcl on the output: it puts each split family in its own event, attaches the weights
 # (EventWeight "FamilySplit") and applies the CosmicSignal selection; its output is the digitization input. It
 # also drops the events whose muon decays in flight within CosmicSplitDecayWindow: those come from the decay
