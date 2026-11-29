@@ -38,13 +38,12 @@ physics.PrimaryPath : [ genCounter, cosmicTimeOffset, CosmicResampler, copyStage
 # About 8% of the CPU.
 physics.filters.CosmicResampler.mu2e.products.volumeInfoMixer.evtOutInstanceName : @erase
 physics.producers.g4run.inputs.updateEventLevelVolumeInfos : @erase
-# Keep the events in which Geant4 makes more than 100,000 particles (the Mu2eG4 default): above the limit
+# Keep most events in which Geant4 makes more than 100,000 particles (the Mu2eG4 default): above the limit
 # Mu2eG4 stops saving particles and g4consistentFilter drops the event. Here that happens only for large
-# showers inside the calorimeter, where the soft kill is off (5 events in 9.5e6 particles); stock stage 2
-# drops 2.4e-5 per particle this way. Geant4 tracks such an event in full either way. Keeping it costs up to
-# 0.5 GB of memory and up to 90 s in compressDetStepMCs, which compares every StepPointMC with every kept
-# SimParticle: about 0.3% of the CPU (grid re-run of the jobs that dropped an event).
-physics.producers.g4run.ResourceLimits.maxSimParticleCollectionSize : 1000000
+# showers inside the calorimeter, where the soft kill is off; stock stage 2 drops 2.4e-5 per particle this way.
+# At 300,000 this configuration drops 2.9e-7 per particle (1,600 grid jobs, 4e8 particles), about 0.03% of the
+# events the CosmicSignal cut keeps. A higher limit lets one shower take a job past 4 GB.
+physics.producers.g4run.ResourceLimits.maxSimParticleCollectionSize : 300000
 # the counts for the stripped-event weight, then the CosmicSignal cut
 physics.producers.familySplitCounter : @local::CosmicSplitCounter
 physics.filters.signalCut : @local::CosmicSplitSignalCut

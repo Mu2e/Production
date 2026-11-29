@@ -304,6 +304,14 @@ Cosmic: {
 # CosmicSplitStage1MaxCopied of them (a shower; 2.4% of these particles in a 644,000-event test) is not
 # copied: its particles count at weight 1. Without the cap one shower brought 80-100 of them, 1,100-1,400
 # families in one event.
+# Hard particles are not copied, so that one event cannot start many large showers: a stage-1 step above
+# CosmicSplitStage1MaxMomentum is written once, at weight 1 (one 142 GeV photon copied 14 times made 4.3
+# million Geant4 tracks), and a secondary of a copied interaction above the entry's maxEnergy is kept from
+# only one of the N copies, at full weight (Mu2eG4ProcessCopier; one 262 GeV bremsstrahlung photon from a
+# wall copy made 7.0 million tracks). The energy limits keep the copied energy of one interaction below about
+# 500 GeV (N x maxEnergy). Both keep every expectation; in the official sample 3 of 1,947 set-89 tracks
+# (94-127 MeV/c) have a family root above these limits, so they cost about 3% of the statistics. With them,
+# 1,840 grid jobs of 250,000 particles peaked at 2.99 GB at most and kept the official CosmicSignal rates.
 CosmicSplitFactor : 100
 CosmicSplitTrackerFactor : 10
 CosmicSplitWallFactor : 10
@@ -312,22 +320,27 @@ CosmicSplitDecayCopies : 10
 CosmicSplitStage1Copies : 14
 CosmicSplitStage1MinMomentum : 80.
 CosmicSplitStage1MaxCopied : 30
+CosmicSplitStage1MaxMomentum : 10000.
+CosmicSplitMaxEnergy : 5000.
+CosmicSplitTrackerMaxEnergy : 50000.
+CosmicSplitWallMaxEnergy : 50000.
+CosmicSplitDecayMaxEnergy : 50000.
 CosmicSplit : {
   # Mu2eG4 physics.processCopies, main stream
   copies : [
-    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor },
-    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor },
-    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor },
-    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor },
-    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52, TS5InnerCryoShell, TS5DownstreamEndwall2 ] factor : @local::CosmicSplitWallFactor },
-    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52, TS5InnerCryoShell, TS5DownstreamEndwall2 ] factor : @local::CosmicSplitWallFactor },
-    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor },
-    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor },
-    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52, TS5InnerCryoShell, TS5DownstreamEndwall2 ] factor : @local::CosmicSplitWallFactor }
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitTrackerMaxEnergy },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitTrackerMaxEnergy },
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52, TS5InnerCryoShell, TS5DownstreamEndwall2 ] factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitWallMaxEnergy },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52, TS5InnerCryoShell, TS5DownstreamEndwall2 ] factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitWallMaxEnergy },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitTrackerMaxEnergy },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52, TS5InnerCryoShell, TS5DownstreamEndwall2 ] factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitWallMaxEnergy }
   ]
   # added in the decay stream: every muon decay in flight, everywhere (decays at rest are not copied)
   decayCopies : [
-    { process : Decay particles : [ "mu-", "mu+" ] factor : @local::CosmicSplitDecayCopies }
+    { process : Decay particles : [ "mu-", "mu+" ] factor : @local::CosmicSplitDecayCopies maxEnergy : @local::CosmicSplitDecayMaxEnergy }
   ]
   stage1Copier : {
     module_type : StepPointMCCopier
@@ -336,6 +349,7 @@ CosmicSplit : {
     minMomentum : @local::CosmicSplitStage1MinMomentum
     copies : @local::CosmicSplitStage1Copies
     maxCopied : @local::CosmicSplitStage1MaxCopied
+    maxMomentum : @local::CosmicSplitStage1MaxMomentum
   }
   # 10 mm everywhere except the DS vacuum regions (1 mm), the calorimeter (0.1 mm) and the tracker
   # (0.01 mm; S2Resampler.fcl: 0.001 mm). Outside the tracker the cut stays below the soft kill: at 10 mm
