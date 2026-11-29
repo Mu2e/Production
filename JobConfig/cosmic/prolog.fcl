@@ -505,4 +505,21 @@ CosmicSplitSignalCut : {
   MinimumTrkPlaneSpan : 16
   MaxImpact : 1000
 }
+# CosmicSplitFast: faster settings for relative comparisons of two configurations (a field scale, for example) that use
+# the conversion-electron selections and leave the tracker alone (S2ResamplerSplitMainFast.fcl,
+# S2ResamplerSplitMuDIFFast.fcl). As before the tracker fix, the soft kill does not spare the e+-/gamma EM secondaries
+# in the DS bore and the tracker range cut is 10 mm. On one node this takes 0.53 of the stage-2 CPU per particle for
+# the same set-89 statistics per particle; a grid batch of 5e7 particles gave set 89 at 0.99 +- 0.09 of the official
+# no-pileup CosmicSignalOnSpill (MDC2025be). Its tracks are cleaner than stock: straw-hit energy 6% low, more fits
+# pass the trigger (0.92 against 0.83) and the quality cut, 8% fewer true-electron fits, valid above about 86 MeV/c.
+# Not for absolute rates of loose selections, trigger or quality-cut studies, or hit-level work.
+CosmicSplitFast : {
+  softKillCut : { type : union pars : [
+      { type : intersection pars : [ @local::CosmicSplit.softKillCut.pars[0].pars[0],
+                                     @local::CosmicSplit.softKillCut.pars[0].pars[1],
+                                     @local::CosmicSplit.softKillCut.pars[0].pars[2] ] },
+      @local::CosmicSplit.softKillCut.pars[1],
+      @local::CosmicSplit.softKillCut.pars[2] ] }
+  trackerRangeCut : 10.0
+}
 END_PROLOG
