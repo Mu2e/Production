@@ -31,8 +31,10 @@ physics.producers.g4run.physics.processCopies : @local::CosmicSplit.copies
 physics.producers.copyStage1 : @local::CosmicSplit.stage1Copier
 physics.producers.g4run.inputs.primaryTag : "copyStage1:crvStage1"
 physics.producers.g4run.inputs.primaryWeights : "copyStage1:crvStage1"
+# after stage 2, the counts for the stripped-event weight (familySplitCounter), then the CosmicSignal cut
 physics.PrimaryPath : [ genCounter, cosmicTimeOffset, CosmicResampler, copyStage1,
-                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter ]
+                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter,
+                        familySplitCounter, signalCut ]
 # No per-event volume lists: the resampler merges the stage-1 list into every event and Mu2eG4 writes the
 # stage-2 list into every event, but the output keeps no volume information (S2Resampler's outputCommands).
 # About 8% of the CPU.
@@ -44,9 +46,7 @@ physics.producers.g4run.inputs.updateEventLevelVolumeInfos : @erase
 # At 300,000 this configuration drops 2.9e-7 per particle (1,600 grid jobs, 4e8 particles), about 0.03% of the
 # events the CosmicSignal cut keeps. A higher limit lets one shower take a job past 4 GB.
 physics.producers.g4run.ResourceLimits.maxSimParticleCollectionSize : 300000
-# the counts for the stripped-event weight, then the CosmicSignal cut
 physics.producers.familySplitCounter : @local::CosmicSplitCounter
 physics.filters.signalCut : @local::CosmicSplitSignalCut
-physics.PrimaryPath : [ @sequence::physics.PrimaryPath, familySplitCounter, signalCut ]
 outputs.PrimaryOutput.outputCommands : [ @sequence::outputs.PrimaryOutput.outputCommands,
                                          "keep mu2e::FamilySplitSummary_*_*_*" ]
