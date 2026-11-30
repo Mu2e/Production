@@ -303,24 +303,24 @@ CosmicSplitDecayMaxEnergy : 50000.
 CosmicSplitWallRegions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52,
                            TS5InnerCryoShell, TS5DownstreamEndwall2 ]
 # The soft kill (CosmicSplit.softKillCut, Mu2eG4CommonCut): gammas, e+- and neutrons below 80 MeV are killed, at
-# birth and at every step, so that the soft split copies are not tracked. It is off around the calorimeter
-# crystals, where it would destroy the showers. Inside the DS bore, and out to the outer cryostat wall at the
-# tracker's z, it spares the particles made by e+-/gamma EM processes (an electron's own delta rays and
-# bremsstrahlung), which give the tracks their stock hits. Gammas and e+- below 1 MeV are killed everywhere except
-# in the tracker and around the calorimeter. The regions are octagonal prisms about the DS axis (x = -3904 mm,
-# Mu2e z in mm). Hit-level studies of soft particles made elsewhere need S2Resampler.fcl.
-CosmicSplitOutsideCalo : { type : outsideOctagon center : [ -3904, 0 ] apothem : 800 z : [ 11842, 13220 ] }
+# birth and at every step, so that the soft split copies are not tracked. It is off in the calorimeter region,
+# where it would destroy the showers. Inside the DS bore (CosmicSplitBore: the DS vacuum and the detector regions in
+# it), and in the cryostat walls at the tracker's z, it spares the particles made by e+-/gamma EM processes (an
+# electron's own delta rays and bremsstrahlung), which give the tracks their stock hits. Gammas and e+- below 1 MeV
+# are killed outside the DS bore. The zones are G4Regions (Mu2eG4 cuts inRegion, notInRegion), defined by
+# CosmicSplit.regionCuts; a region holds its volume's daughters. Hit-level studies of soft particles made elsewhere
+# need S2Resampler.fcl.
+CosmicSplitBore : [ DS1Vacuum, DS2Vacuum, DS3Vacuum, TrackerMother, CalorimeterMother ]
 CosmicSplitSoftKill : [ { type : kineticEnergy cut : 80.0 }, { type : pdgId pars : [ 22, 11, -11, 2112 ] },
-                        @local::CosmicSplitOutsideCalo ]
+                        { type : notInRegion pars : [ CalorimeterMother ] } ]
 CosmicSplitEMExemption : { type : union pars : [
     { type : notCreatorProcess pars : [ "eIoni", "eBrem", "conv", "compt", "phot", "annihil" ] },
-    { type : intersection pars : [
-        { type : outsideOctagon center : [ -3904, 0 ] apothem : 950 z : [ 2929, 14139 ] },        # the DS bore
-        { type : outsideOctagon center : [ -3904, 0 ] apothem : 1330 z : [ 8539.5, 11810.5 ] } ] } ] }   # the cryostat at the tracker's z
+    { type : intersection pars : [ { type : notInRegion pars : @local::CosmicSplitBore },
+        { type : union pars : [ { type : notInRegion pars : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell ] },
+            { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },        # the tracker's z range
+            { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] } ] } ] } ] }
 CosmicSplitSoftKill1MeV : { type : intersection pars : [ { type : kineticEnergy cut : 1.0 },
-    { type : pdgId pars : [ 22, 11, -11 ] },
-    { type : outsideOctagon center : [ -3904, 0 ] apothem : 850.1 z : [ 8539.5, 11810.5 ] },     # the tracker
-    @local::CosmicSplitOutsideCalo ] }
+    { type : pdgId pars : [ 22, 11, -11 ] }, { type : notInRegion pars : @local::CosmicSplitBore } ] }
 CosmicSplitDirtKill : { type : inVolume pars : [ worldDirtBottom ] }
 CosmicSplit : {
   # Mu2eG4 physics.processCopies, main stream
