@@ -365,8 +365,9 @@ CosmicSplit : {
       @local::CosmicSplitDirtKill ] }
   splitter : {
     module_type : FamilySplitSource
-    # output event number = input event number * stride + family index; 500,000 particles per job * 4000 fits
-    # the signed 32-bit event number of EventNtuple
+    # output event number = input event number * stride + family index: at most stride - 1 (3,999) families per
+    # input event, and input event numbers up to 536,869 (EventNtuple stores a signed 32-bit event number); the
+    # job stops beyond either. 500,000 particles per job fit.
     stride : 4000
     weightLabel : "FamilySplit"
     inputProcessName : "CosmicS2"
