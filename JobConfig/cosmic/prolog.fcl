@@ -307,7 +307,8 @@ CosmicSplitWallRegions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShel
 # where it would destroy the showers. Inside the DS bore (CosmicSplitBore: the DS vacuum and the detector regions in
 # it), and in the cryostat walls at the tracker's z, it spares the particles made by e+-/gamma EM processes (an
 # electron's own delta rays and bremsstrahlung), which give the tracks their stock hits. Gammas and e+- below 1 MeV
-# are killed outside the DS bore. The zones are G4Regions (Mu2eG4 cuts inRegion, notInRegion), defined by
+# are killed except in the tracker and calorimeter regions and the DS3 vacuum at the tracker's z (the tracker's
+# empty centre). The zones are G4Regions (Mu2eG4 cuts inRegion, notInRegion), defined by
 # CosmicSplit.regionCuts; a region holds its volume's daughters. Hit-level studies of soft particles made elsewhere
 # need S2Resampler.fcl.
 CosmicSplitBore : [ DS1Vacuum, DS2Vacuum, DS3Vacuum, TrackerMother, CalorimeterMother ]
@@ -320,7 +321,10 @@ CosmicSplitEMExemption : { type : union pars : [
             { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },        # the tracker's z range
             { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] } ] } ] } ] }
 CosmicSplitSoftKill1MeV : { type : intersection pars : [ { type : kineticEnergy cut : 1.0 },
-    { type : pdgId pars : [ 22, 11, -11 ] }, { type : notInRegion pars : @local::CosmicSplitBore } ] }
+    { type : pdgId pars : [ 22, 11, -11 ] }, { type : notInRegion pars : [ TrackerMother, CalorimeterMother ] },
+    { type : union pars : [ { type : notInRegion pars : [ DS3Vacuum ] },
+        { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },            # the tracker's z range
+        { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] } ] } ] }
 CosmicSplitDirtKill : { type : inVolume pars : [ worldDirtBottom ] }
 CosmicSplit : {
   # Mu2eG4 physics.processCopies, main stream
