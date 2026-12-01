@@ -17,17 +17,13 @@ physics.producers.g4run.physics.processCopies : @local::CosmicSplit.copies
 physics.producers.copyStage1 : @local::CosmicSplit.stage1Copier
 physics.producers.g4run.inputs.primaryTag : "copyStage1:crvStage1"
 physics.producers.g4run.inputs.primaryWeights : "copyStage1:crvStage1"
-# after stage 2, the counts for the stripped-event weight (familySplitCounter), then the CosmicSignal cut
+# after stage 2, the CosmicSignal cut
 physics.PrimaryPath : [ genCounter, cosmicTimeOffset, CosmicResampler, copyStage1,
-                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter,
-                        familySplitCounter, signalCut ]
+                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter, signalCut ]
 # no per-event volume lists: the output keeps no volume information
 physics.filters.CosmicResampler.mu2e.products.volumeInfoMixer.evtOutInstanceName : @erase
 physics.producers.g4run.inputs.updateEventLevelVolumeInfos : @erase
 # above the Mu2eG4 default of 100,000 particles, so that the large showers in the calorimeter (where the soft kill
 # is off) are kept; a higher limit lets one shower take a job past 4 GB
 physics.producers.g4run.ResourceLimits.maxSimParticleCollectionSize : 300000
-physics.producers.familySplitCounter : @local::CosmicSplitCounter
 physics.filters.signalCut : @local::CosmicSplitSignalCut
-outputs.PrimaryOutput.outputCommands : [ @sequence::outputs.PrimaryOutput.outputCommands,
-                                         "keep mu2e::FamilySplitSummary_*_*_*" ]

@@ -10,4 +10,3 @@
 #include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
 physics.producers.g4run.physics.muonMaxPreAssignedDecayProperTime : @local::CosmicSplitDecayWindow
 physics.producers.g4run.physics.processCopies : [ @sequence::CosmicSplit.copies, @sequence::CosmicSplit.decayCopies ]
-physics.producers.familySplitCounter.forcedDecayStream : true

@@ -370,21 +370,13 @@ CosmicSplit : {
     stride : 4000
     weightLabel : "FamilySplit"
     inputProcessName : "CosmicS2"
-    countsLabel : "familySplitCounter"    # the CosmicSplitCounter of S2ResamplerSplitMain.fcl
     muonDecayWindow : @local::CosmicSplitDecayWindow
-    forcedDecayStream : false
   }
 }
-# CosmicSplitCounter counts, per SubRun and before the stage-2 CosmicSignal selection, what FamilySplitSource needs
-# for the stripped-event weight. CosmicSplitSignalCut is the selection of SpillSplitter.fcl (SignalFilter), run in
-# stage 2 and again in the FamilySplitSource job, whose output is then the CosmicSignal dataset: it is decided per
-# particle, and every FamilySplitSource output event holds a subset of its input event's particles with all their
-# steps, so the stage-2 events it drops give no output event that passes it.
-CosmicSplitCounter : {
-  module_type : FamilySplitCounter
-  muonDecayWindow : @local::CosmicSplit.splitter.muonDecayWindow
-  forcedDecayStream : @local::CosmicSplit.splitter.forcedDecayStream
-}
+# CosmicSplitSignalCut is the selection of SpillSplitter.fcl (SignalFilter), run in stage 2 and again in the
+# FamilySplitSource job, whose output is then the CosmicSignal dataset: it is decided per particle, and every
+# FamilySplitSource output event holds a subset of its input event's particles with all their steps, so the stage-2
+# events it drops give no output event that passes it.
 CosmicSplitSignalCut : {
   module_type : CosmicMixingFilter
   StrawGasSteps : "compressDetStepMCs"
