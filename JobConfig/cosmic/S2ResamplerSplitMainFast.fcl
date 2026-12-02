@@ -1,6 +1,5 @@
-# Cosmic stage 2 with secondary splitting, main stream, with the fast settings for relative comparisons
-# (CosmicSplitFast in prolog.fcl): S2ResamplerSplitMain.fcl without the tracker fix, 0.53 of its stage-2 CPU. Run
-# S2FamilySplitMain.fcl on the output as usual.
+# S2ResamplerSplitMain.fcl with the fast settings for relative comparisons (CosmicSplitFast in prolog.fcl): no
+# tracker fix, 0.53 of its stage-2 CPU. Then run S2FamilySplitMain.fcl as usual.
 # Yuri Oksuzian, 2026
 #include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
 physics.producers.g4run.Mu2eG4CommonCut : @local::CosmicSplitFast.softKillCut

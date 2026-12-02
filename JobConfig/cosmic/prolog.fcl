@@ -267,38 +267,28 @@ Cosmic: {
 
 }
 
-# Secondary splitting in stage 2 (S2ResamplerSplitMain.fcl) and the splitter job that puts each split family in its
-# own event (S2FamilySplitMain.fcl). Mu2eG4 physics.processCopies makes each muon knock-on (muIoni),
-# bremsstrahlung (muBrems) and pair-production (muPairProd) interaction in the regions below N times, each copy
-# with 1/N of its parent's weight (SimParticle::weight); the splitter finds the copies by their weights, so the
-# regions and factors are set only here:
+# Secondary splitting in stage 2 (S2ResamplerSplitMain.fcl, S2ResamplerSplitMuDIF.fcl) and the splitter that puts
+# each split family in its own event (S2FamilySplitMain.fcl, S2FamilySplitMuDIF.fcl). Mu2eG4 physics.processCopies
+# makes each muon knock-on (muIoni), bremsstrahlung (muBrems) and pair-production (muPairProd) interaction in the
+# regions below N times, each copy with 1/N of its parent's weight (SimParticle::weight); the splitter finds the
+# copies by their weights, so the regions and factors are set only here:
 #   DS2Vacuum (x CosmicSplitFactor): the TS downstream absorber and the outer proton absorber, where most cosmic
 #     muon knock-on electrons that reach the tracker are made;
 #   TrackerMother (x CosmicSplitTrackerFactor): nearly every muon crossing it makes a secondary above 80 MeV/c in
 #     the support rings, so a smaller factor;
 #   CosmicSplitWallRegions (x CosmicSplitWallFactor): regions that exist only to be split, with the default 10 mm
 #     cut; about 11% of the reconstructed cosmic background starts in them.
-# Muon decays in flight come from a second stream (S2ResamplerSplitMuDIF.fcl, S2FamilySplitMuDIF.fcl) in which
-# every muon decays within CosmicSplitDecayWindow ns of proper time, each decay in flight made
-# CosmicSplitDecayCopies times; the main stream drops those decays, and each stream is normalized to its own
-# livetime. Stage-1 e+-, gammas above CosmicSplitStage1MinMomentum enter Geant4 CosmicSplitStage1Copies times,
-# with weight 1/N (StepPointMCCopier, Mu2eG4 inputs.primaryWeights); an event with more than
-# CosmicSplitStage1MaxCopied of them (a shower) is not copied. Hard particles are made once, at full weight, so
-# that one event cannot start many large showers: stage-1 steps above CosmicSplitStage1MaxMomentum, and
-# secondaries of a copied interaction above its maxEnergy. All of this keeps every expectation.
+# Stage-1 e+-, gammas enter Geant4 several times at weight 1/N (stage1Copier, Mu2eG4 inputs.primaryWeights). Hard
+# particles are made once, at full weight, so that one event cannot start many large showers: stage-1 steps above
+# the copier's maxMomentum, and secondaries of a copied interaction above its maxEnergy. All of this keeps every
+# expectation.
 CosmicSplitFactor : 100
 CosmicSplitTrackerFactor : 10
 CosmicSplitWallFactor : 10
 CosmicSplitDecayWindow : 50
 CosmicSplitDecayCopies : 10
-CosmicSplitStage1Copies : 14
-CosmicSplitStage1MinMomentum : 80.
-CosmicSplitStage1MaxCopied : 30
-CosmicSplitStage1MaxMomentum : 10000.
-CosmicSplitMaxEnergy : 5000.
-CosmicSplitTrackerMaxEnergy : 50000.
-CosmicSplitWallMaxEnergy : 50000.
-CosmicSplitDecayMaxEnergy : 50000.
+CosmicSplitMaxEnergy : 5000.               # DS2Vacuum
+CosmicSplitMaxEnergyElsewhere : 50000.     # tracker, walls, decays in flight
 # the DS cryostat walls (inner and outer shell, the vacuum with the coils) and the downstream end of TS5
 CosmicSplitWallRegions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52,
                            TS5InnerCryoShell, TS5DownstreamEndwall2 ]
@@ -331,26 +321,26 @@ CosmicSplit : {
   copies : [
     { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
     { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
-    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitTrackerMaxEnergy },
-    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitTrackerMaxEnergy },
-    { process : muIoni     particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitWallMaxEnergy },
-    { process : muBrems    particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitWallMaxEnergy },
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
     { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
-    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitTrackerMaxEnergy },
-    { process : muPairProd particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitWallMaxEnergy }
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere }
   ]
   # added in the decay stream: every muon decay in flight, everywhere (decays at rest are not copied)
   decayCopies : [
-    { process : Decay particles : [ "mu-", "mu+" ] factor : @local::CosmicSplitDecayCopies maxEnergy : @local::CosmicSplitDecayMaxEnergy }
+    { process : Decay particles : [ "mu-", "mu+" ] factor : @local::CosmicSplitDecayCopies maxEnergy : @local::CosmicSplitMaxEnergyElsewhere }
   ]
   stage1Copier : {
     module_type : StepPointMCCopier
     input : "CosmicResampler:crvStage1"
     pdgIds : [ 11, -11, 22 ]
-    minMomentum : @local::CosmicSplitStage1MinMomentum
-    copies : @local::CosmicSplitStage1Copies
-    maxCopied : @local::CosmicSplitStage1MaxCopied
-    maxMomentum : @local::CosmicSplitStage1MaxMomentum
+    minMomentum : 80.     # copied above this
+    copies : 14
+    maxCopied : 30        # an event with more such steps (a shower) is not copied
+    maxMomentum : 10000.  # written once above this
   }
   # range cuts: 10 mm (below the 80 MeV soft kill even in tungsten), 1 mm in the DS vacuum, 0.1 mm in the
   # calorimeter, and 0.01 mm in the tracker, where an electron's delta rays must be made as in stock
