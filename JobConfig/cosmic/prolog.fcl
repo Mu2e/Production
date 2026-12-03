@@ -266,4 +266,128 @@ Cosmic: {
   ]
 
 }
+
+# Secondary splitting in stage 2 (S2ResamplerSplitMain.fcl, S2ResamplerSplitMuDIF.fcl) and the splitter that puts
+# each split family in its own event (S2FamilySplitMain.fcl, S2FamilySplitMuDIF.fcl). Mu2eG4 physics.processCopies
+# makes each muon knock-on (muIoni), bremsstrahlung (muBrems) and pair-production (muPairProd) interaction in the
+# regions below N times, each copy with 1/N of its parent's weight (SimParticle::weight); the splitter finds the
+# copies by their weights, so the regions and factors are set only here:
+#   DS2Vacuum (x CosmicSplitFactor): the TS downstream absorber and the outer proton absorber, where most cosmic
+#     muon knock-on electrons that reach the tracker are made;
+#   TrackerMother (x CosmicSplitTrackerFactor): nearly every muon crossing it makes a secondary above 80 MeV/c in
+#     the support rings, so a smaller factor;
+#   CosmicSplitWallRegions (x CosmicSplitWallFactor): regions that exist only to be split, with the default 10 mm
+#     cut; about 11% of the reconstructed cosmic background starts in them.
+# Stage-1 e+-, gammas enter Geant4 several times at weight 1/N (stage1Copier, Mu2eG4 inputs.primaryWeights). Hard
+# particles are made once, at full weight, so that one event cannot start many large showers: stage-1 steps above
+# the copier's maxMomentum, and secondaries of a copied interaction above its maxEnergy. All of this keeps every
+# expectation.
+CosmicSplitFactor : 100
+CosmicSplitTrackerFactor : 10
+CosmicSplitWallFactor : 10
+CosmicSplitDecayWindow : 50
+CosmicSplitDecayCopies : 10
+CosmicSplitMaxEnergy : 5000.               # DS2Vacuum
+CosmicSplitMaxEnergyElsewhere : 50000.     # tracker, walls, decays in flight
+# the DS cryostat walls (inner and outer shell, the vacuum with the coils) and the downstream end of TS5
+CosmicSplitWallRegions : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell, TS5DownstreamEndwall, Coll53, Coll52,
+                           TS5InnerCryoShell, TS5DownstreamEndwall2 ]
+# The soft kill (CosmicSplit.softKillCut, Mu2eG4CommonCut): gammas, e+- and neutrons below 80 MeV are killed, at
+# birth and at every step, so that the soft split copies are not tracked. It is off in the calorimeter region,
+# where it would destroy the showers. Inside the DS bore (CosmicSplitBore: the DS vacuum and the detector regions in
+# it), and in the cryostat walls at the tracker's z, it spares the particles made by e+-/gamma EM processes (an
+# electron's own delta rays and bremsstrahlung), which give the tracks their stock hits. Gammas and e+- below 1 MeV
+# are killed except in the tracker and calorimeter regions and the DS3 vacuum at the tracker's z (the tracker's
+# empty centre). The zones are G4Regions (Mu2eG4 cuts inRegion, notInRegion), defined by
+# CosmicSplit.regionCuts; a region holds its volume's daughters. Hit-level studies of soft particles made elsewhere
+# need S2Resampler.fcl.
+CosmicSplitBore : [ DS1Vacuum, DS2Vacuum, DS3Vacuum, TrackerMother, CalorimeterMother ]
+CosmicSplitSoftKill : [ { type : kineticEnergy cut : 80.0 }, { type : pdgId pars : [ 22, 11, -11, 2112 ] },
+                        { type : notInRegion pars : [ CalorimeterMother ] } ]
+CosmicSplitEMExemption : { type : union pars : [
+    { type : notCreatorProcess pars : [ "eIoni", "eBrem", "conv", "compt", "phot", "annihil" ] },
+    { type : intersection pars : [ { type : notInRegion pars : @local::CosmicSplitBore },
+        { type : union pars : [ { type : notInRegion pars : [ DSInnerCryoShell, DSCryoVacuumRegion, DSOuterCryoShell ] },
+            { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },        # the tracker's z range
+            { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] } ] } ] } ] }
+CosmicSplitSoftKill1MeV : { type : intersection pars : [ { type : kineticEnergy cut : 1.0 },
+    { type : pdgId pars : [ 22, 11, -11 ] }, { type : notInRegion pars : [ TrackerMother, CalorimeterMother ] },
+    { type : union pars : [ { type : notInRegion pars : [ DS3Vacuum ] },
+        { type : plane normal : [ 0, 0, -1 ] point : [ 0, 0, 8539.5 ] },            # the tracker's z range
+        { type : plane normal : [ 0, 0, 1 ] point : [ 0, 0, 11810.5 ] } ] } ] }
+CosmicSplitDirtKill : { type : inVolume pars : [ worldDirtBottom ] }
+CosmicSplit : {
+  # Mu2eG4 physics.processCopies, main stream
+  copies : [
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muIoni     particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muBrems    particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ DS2Vacuum ]     factor : @local::CosmicSplitFactor maxEnergy : @local::CosmicSplitMaxEnergy },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : [ TrackerMother ] factor : @local::CosmicSplitTrackerFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere },
+    { process : muPairProd particles : [ "mu-", "mu+" ] regions : @local::CosmicSplitWallRegions factor : @local::CosmicSplitWallFactor maxEnergy : @local::CosmicSplitMaxEnergyElsewhere }
+  ]
+  # added in the decay stream: every muon decay in flight, everywhere (decays at rest are not copied)
+  decayCopies : [
+    { process : Decay particles : [ "mu-", "mu+" ] factor : @local::CosmicSplitDecayCopies maxEnergy : @local::CosmicSplitMaxEnergyElsewhere }
+  ]
+  stage1Copier : {
+    module_type : StepPointMCCopier
+    input : "CosmicResampler:crvStage1"
+    pdgIds : [ 11, -11, 22 ]
+    minMomentum : 80.     # copied above this
+    copies : 14
+    maxCopied : 30        # an event with more such steps (a shower) is not copied
+    maxMomentum : 10000.  # written once above this
+  }
+  # range cuts: 10 mm (below the 80 MeV soft kill even in tungsten), 1 mm in the DS vacuum, 0.1 mm in the
+  # calorimeter, and 0.01 mm in the tracker, where an electron's delta rays must be made as in stock
+  minRangeCut : 10.0
+  regionCuts : { CalorimeterMother : 0.1 TrackerMother : 0.01 DS1Vacuum : 1.0 DS2Vacuum : 1.0 DS3Vacuum : 1.0
+                 DSInnerCryoShell : 10.0 DSCryoVacuumRegion : 10.0 DSOuterCryoShell : 10.0
+                 TS5DownstreamEndwall : 10.0 Coll53 : 10.0 Coll52 : 10.0 TS5InnerCryoShell : 10.0
+                 TS5DownstreamEndwall2 : 10.0 }
+  softKillCut : { type : union pars : [
+      { type : intersection pars : [ @sequence::CosmicSplitSoftKill, @local::CosmicSplitEMExemption ] },
+      @local::CosmicSplitSoftKill1MeV,
+      @local::CosmicSplitDirtKill ] }
+  splitter : {
+    module_type : FamilySplitSource
+    # output event number = input event number * stride + family index: at most stride - 1 (3,999) families per
+    # input event, and input event numbers up to 536,869 (EventNtuple stores a signed 32-bit event number); the
+    # job stops beyond either. 500,000 particles per job fit.
+    stride : 4000
+    weightLabel : "FamilySplit"
+    inputProcessName : "CosmicS2"
+    muonDecayWindow : @local::CosmicSplitDecayWindow
+  }
+}
+# CosmicSplitSignalCut is the selection of SpillSplitter.fcl (SignalFilter), run in stage 2 and again in the
+# FamilySplitSource job, whose output is then the CosmicSignal dataset: it is decided per particle, and every
+# FamilySplitSource output event holds a subset of its input event's particles with all their steps, so the stage-2
+# events it drops give no output event that passes it.
+CosmicSplitSignalCut : {
+  module_type : CosmicMixingFilter
+  StrawGasSteps : "compressDetStepMCs"
+  MinimumPartMom : 30
+  MaximumPartMom : 250
+  MinimumTrkSteps : 15
+  MinimumTrkPlanes : 0
+  MinimumTrkPlaneSpan : 16
+  MaxImpact : 1000
+}
+# CosmicSplitFast (S2ResamplerSplitMainFast.fcl, S2ResamplerSplitMuDIFFast.fcl): faster settings for relative
+# comparisons of two configurations that use the conversion-electron selections and leave the tracker alone. The
+# soft kill does not spare EM secondaries and the tracker range cut is 10 mm: about half the stage-2 CPU for the
+# same set-89 statistics, but tracks cleaner than stock (more pass the trigger and the quality cut). Not for
+# absolute rates of loose selections, trigger or quality-cut studies, or hit-level work.
+CosmicSplitFast : {
+  softKillCut : { type : union pars : [
+      { type : intersection pars : @local::CosmicSplitSoftKill },
+      @local::CosmicSplitSoftKill1MeV,
+      @local::CosmicSplitDirtKill ] }
+  trackerRangeCut : 10.0
+}
 END_PROLOG

@@ -1,0 +1,6 @@
+# Second step of split cosmic stage 2, muon decay-in-flight (MuDIF) stream (after S2ResamplerSplitMuDIF.fcl): as
+# S2FamilySplitMain.fcl. FamilySplitSource sees from the input's configuration that it is this stream: it keeps only
+# the events whose primary muon decayed in flight, weighted by 1 - exp(-CosmicSplitDecayWindow / 2196.98 ns).
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2FamilySplitMain.fcl"
+outputs.PrimaryOutput.fileName : "dts.owner.CosmicSplitSignalMuDIF.version.sequencer.art"

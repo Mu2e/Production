@@ -18,3 +18,12 @@ To digitize or mix a sample with the nominal tracker, include `JobConfig/digitiz
 #include "Production/JobConfig/digitize/OnSpill.fcl"
 #include "Production/JobConfig/digitize/run2_epilog.fcl"
 ```
+
+## Split cosmic samples
+
+The split cosmic stage 2 (`JobConfig/cosmic/S2ResamplerSplitMain.fcl`, `S2ResamplerSplitMuDIF.fcl`, then `S2FamilySplitMain.fcl`, `S2FamilySplitMuDIF.fcl`) gives a CosmicSignal dataset in which each event carries an `EventWeight` with label `FamilySplit` (EventNtuple `evtwt`). Using such a sample:
+
+- Weight every event by `FamilySplit`, and normalize with the SubRun `CosmicLivetime`, which is the livetime of the input. Event counts, `GenEventCount`, `StageNormalization` and the event-level `CosmicLivetime` count input events, not the weighted output events.
+- Some weights are negative (an input event whose split families add up to more than 1). Keep them and add them like the others; dropping them biases the result.
+- Add the main and the muon-decay (MuDIF) streams, each normalized to its own livetime.
+- Every event keeps the whole SimParticle collection of its input event, also the particles of the families written to other events. Only the detector steps and trajectories are split. Digitization keeps only the SimParticles its steps point to, so this matters only for truth-level work on the split files themselves.

@@ -1,0 +1,26 @@
+# Cosmic stage 2 with secondary splitting, main stream, for the conversion-electron background: muon knock-on,
+# bremsstrahlung and pair-production interactions in and around the DS are made N times and stage-1 e+-/gammas
+# enter Geant4 N times, each copy with weight 1/N, and soft gammas, e+- and neutrons are killed (CosmicSplit in
+# prolog.fcl). Only the CosmicSignal selection can use the output (not calorimeter, CRV or calibration studies),
+# and only the events that can pass it are written (under 1%). Then run S2FamilySplitMain.fcl, and run the decay
+# stream (S2ResamplerSplitMuDIF.fcl) too. For a test that needs every stage-2 event, drop signalCut from PrimaryPath.
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2Resampler.fcl"
+physics.producers.g4run.Mu2eG4CommonCut : @local::CosmicSplit.softKillCut
+physics.producers.g4run.physics.minRangeCut : @local::CosmicSplit.minRangeCut
+physics.producers.g4run.physics.minRangeRegionCuts : @local::CosmicSplit.regionCuts
+physics.producers.g4run.physics.processCopies : @local::CosmicSplit.copies
+# Geant4 reads its primaries and their weights from the copies of the stage-1 e+-, gammas
+physics.producers.copyStage1 : @local::CosmicSplit.stage1Copier
+physics.producers.g4run.inputs.primaryTag : "copyStage1:crvStage1"
+physics.producers.g4run.inputs.primaryWeights : "copyStage1:crvStage1"
+# after stage 2, the CosmicSignal cut
+physics.PrimaryPath : [ genCounter, cosmicTimeOffset, CosmicResampler, copyStage1,
+                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter, signalCut ]
+# no per-event volume lists: the output keeps no volume information
+physics.filters.CosmicResampler.mu2e.products.volumeInfoMixer.evtOutInstanceName : @erase
+physics.producers.g4run.inputs.updateEventLevelVolumeInfos : @erase
+# above the Mu2eG4 default of 100,000 particles, so that the large showers in the calorimeter (where the soft kill
+# is off) are kept; a higher limit lets one shower take a job past 4 GB
+physics.producers.g4run.ResourceLimits.maxSimParticleCollectionSize : 300000
+physics.filters.signalCut : @local::CosmicSplitSignalCut
