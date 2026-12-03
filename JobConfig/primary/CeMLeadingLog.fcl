@@ -1,5 +1,7 @@
 #
-# Radiative Ce- spectrum, based on doc 7615 spectrum
+# Radiative Ce- spectrum: leading-log delta function + radiative tail from Eq. 3 of
+# R. Szafron, Acta Phys. Pol. B 48, 2183 (2017), with the collinear log at E_max
+# (Mu2e DocDB 7615 evaluates it at the lepton energy); see Offline ConversionSpectrum
 #
 # original author: S Middleton
 #
