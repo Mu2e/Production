@@ -35,7 +35,5 @@ end_paths : [ OutputPath ]
 
 #include "Production/JobConfig/common/epilog.fcl"
 #include "mu2e-trig-config/core/trigDigiInputsEpilog.fcl"
-# don't remake digis
-# The trigger reads the makeSD digis from the input file: don't let its tracker unpacker (makeSD,
-# mu2e-trig-config/core/trigOnDigisEpilog.fcl) replace them with an empty collection
-physics.producers.makeSD : { module_type : NullProducer }
+# don't remake digis: the trigger reads the makeSD digis from the input file
+#include "mu2e-trig-config/core/trigOnDigisEpilog.fcl"
