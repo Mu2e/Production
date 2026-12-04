@@ -309,12 +309,13 @@ Reconstruction : {
 
   # define products to keep
   # First, high-level reco products, and associated sub-products
-  # SelectReco has both real data and MC flavors. We will need to rename the instances generically in the near future TODO
   HighRecoProducts : [
     "keep mu2e::KalSeeds_K*_*_*",
+    "keep mu2e::TrkMaterialTransits_*_*_*",
+    "keep mu2e::KalSeedmu2e::TrkMaterialTransitvoidart::Assns_*_*_*",
     "keep mu2e::CaloClusters_*_*_*",
     "keep mu2e::CaloHits_*_*_*", # these are needed as CaloClusters reference CaloHits and are not compressed
-    "keep mu2e::IndexMap_SelectReco_*_*", # the SelectReco products need to be explicit as that has MC products as well
+    "keep mu2e::IndexMap_SelectReco_*_*", # the SelectReco products need to be explicit as the MC version has MC products as well
     "keep mu2e::RecoCount_SelectReco_*_*",
     "keep mu2e::StrawDigis_SelectReco_*_*",
     "keep mu2e::StrawDigiADCWaveforms_SelectReco_*_*",
@@ -432,7 +433,6 @@ Reconstruction.RegrowOutput : {
     "keep mu2e::HelixSeed*_*_*_*",
     "keep mu2e::TimeClusters_*_*_*",
     "keep mu2e::IntensityInfo*_*_*_*",
-    "keep *_compressRecoMCs_*_*",
     "keep *_SelectReco_*_*",
     "keep mu2e::KalSeed*_KKDe_*_*",
     "keep mu2e::KalSeed*_KKLine_*_*",
