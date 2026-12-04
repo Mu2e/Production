@@ -390,4 +390,24 @@ CosmicSplitFast : {
       @local::CosmicSplitDirtKill ] }
   trackerRangeCut : 10.0
 }
+# CosmicTargetRegion (S1TargetRegionSkim.fcl, S2ResamplerSplitMainTargetRegion.fcl), for studies that change material
+# only near the stopping target, such as target designs. Geant4 runs only on the draws in which a CRY muon, followed
+# as a straight line from its start, passes within `margin` of a solid cylinder around the DS axis, from the TS
+# downstream absorber (Mu2e z 4179) to the end of the outer proton absorber (8530): the TSdA, the OPA, the IPA and the
+# target. At 250 mm it keeps 26% of the draws and 98% of the counted tracks that change with a target design. The
+# tracks of the other draws (8% of the main-stream CosmicSignal rate at 100-110 MeV/c, 13% at 90-130) are mostly
+# knock-ons made in the tracker by muons that miss the region; take them from an unfiltered run. In stage 2 the filter
+# sits after the resampler, so genCounter and the livetime still count every draw; a skim counts the events it keeps
+# instead. Photons and electrons from stage 1 are not tested.
+CosmicTargetRegion : {
+  module_type  : CosmicTargetRegionFilter
+  genParticles : "CosmicResampler"
+  pdgIds       : [ 13, -13 ]
+  axisX        : -3904.
+  axisY        : 0.
+  radius       : 750.
+  zMin         : 4179.
+  zMax         : 8530.
+  margin       : 250.
+}
 END_PROLOG
