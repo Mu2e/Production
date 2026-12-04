@@ -1,0 +1,34 @@
+# Skim a cosmic stage-1 dataset (S1DSStops*) to the events in which a CRY muon passes near the stopping-target region
+# (CosmicTargetRegion in prolog.fcl), for studies that change material only there, such as target designs. Every
+# point of such a study then resamples the skim with S2ResamplerSplitMainTargetRegionSkim.fcl. At a margin of 250 mm
+# the skim keeps 26% of the events.
+#
+# Livetime: stage 2 gives each draw the stage-1 CosmicLivetime divided by the SubRun's GenEventCount. The skim keeps
+# the stage-1 CosmicLivetime and replaces the GenEventCount by the number of events it keeps (genCounter of this
+# process), so a draw from the skim stands for 1/0.26 draws of the full dataset. With the stage-1 count the livetime
+# would come out short by the kept fraction.
+# Yuri Oksuzian, 2026
+#include "Offline/fcl/minimalMessageService.fcl"
+#include "Production/JobConfig/cosmic/prolog.fcl"
+process_name : TargetRegionSkim
+source : {
+  module_type : RootInput
+  inputCommands : [ "keep *_*_*_*", "drop mu2e::GenEventCount_*_*_*" ]
+}
+services : { message : @local::default_message }
+physics : {
+  producers : { genCounter : { module_type : GenEventCounter } }
+  filters : { targetRegionFilter : @local::CosmicTargetRegion }
+  SkimPath : [ targetRegionFilter, genCounter ]
+  trigger_paths : [ SkimPath ]
+  OutputPath : [ Output ]
+  end_paths : [ OutputPath ]
+}
+physics.filters.targetRegionFilter.genParticles : "generate"
+outputs : {
+  Output : {
+    module_type : RootOutput
+    SelectEvents : [ SkimPath ]
+    fileName : @nil
+  }
+}

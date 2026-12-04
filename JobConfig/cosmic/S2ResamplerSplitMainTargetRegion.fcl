@@ -1,0 +1,10 @@
+# S2ResamplerSplitMain.fcl for studies that change material only near the stopping target: Geant4 runs only on the
+# draws whose CRY muons pass near the target region (CosmicTargetRegion in prolog.fcl), for a third to a half of
+# the stage-2 CPU. The output misses the tracks of the other draws: add their rate from an unfiltered run with the
+# same selection, counting only its tracks whose input event fails the same test. Then run S2FamilySplitMain.fcl as
+# usual. The decay stream (S2ResamplerSplitMuDIF.fcl) is not filtered.
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
+physics.filters.targetRegionFilter : @local::CosmicTargetRegion
+physics.PrimaryPath : [ genCounter, cosmicTimeOffset, CosmicResampler, targetRegionFilter, copyStage1,
+                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter, signalCut ]

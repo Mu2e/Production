@@ -1,0 +1,10 @@
+# S2ResamplerSplitMain.fcl on a target-region skim of stage 1 (S1TargetRegionSkim.fcl), for studies that change
+# material only near the stopping target. The livetime is normalized to the skim's own event count. To reuse each
+# stage-1 event as often as in a full run, scale the draws per job and the resampler's MaxEventsToSkip by the kept
+# fraction. Run every point of a study on the same skim, the reference geometry too, so that their events stay
+# matched. The output misses the tracks of the skipped events: add their rate from an unfiltered run with the same
+# selection, counting only its tracks whose input event fails the same test. Then run S2FamilySplitMain.fcl as usual.
+# The decay stream (S2ResamplerSplitMuDIF.fcl) is not filtered.
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
+physics.filters.CosmicResampler.mu2e.products.cosmicLivetimeMixer.genCounterLabel : "genCounter::TargetRegionSkim"
