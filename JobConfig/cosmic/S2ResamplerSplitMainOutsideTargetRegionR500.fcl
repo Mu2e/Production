@@ -1,0 +1,14 @@
+# S2ResamplerSplitMain.fcl with the target-region filter inverted: Geant4 runs only on the draws whose CRY muons do
+# NOT pass near the region CosmicTargetRegionR500 (prolog.fcl). This is the outside dataset of the official split
+# cosmic background; the target dataset is S2ResamplerSplitMainTargetRegionSkim.fcl on the S1TargetRegionSkimR500.fcl
+# skim. Every stage-1 event lands on one side only, so the two rates, each normalized to its own livetime, add up to
+# the unfiltered main stream. genCounter stays before the filter, so the livetime counts every draw. Studies of
+# target designs rerun only the target side and reuse this one. Then run S2FamilySplitMain.fcl as usual. The decay
+# stream (S2ResamplerSplitMuDIF.fcl) is not filtered.
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
+physics.filters.targetRegionFilter : @local::CosmicTargetRegionR500
+physics.PrimaryPath : [ genCounter, cosmicTimeOffset, CosmicResampler, "!targetRegionFilter", copyStage1,
+                        @sequence::Common.g4Sequence, @sequence::Primary.PrimarySequence, s2Counter, signalCut ]
+# Seed Geant4 from each event's ID, so any job can be rerun and compared event by event.
+physics.producers.g4run.seedFromEventID : true

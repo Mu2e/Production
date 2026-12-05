@@ -8,3 +8,7 @@
 # Yuri Oksuzian, 2026
 #include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
 physics.filters.CosmicResampler.mu2e.products.cosmicLivetimeMixer.genCounterLabel : "genCounter::TargetRegionSkim"
+# Seed Geant4 from each event's ID, not from one stream per job: an event's simulation then depends only on its ID
+# and the material on its path, so runs of different target designs on the same jobs match event by event, and
+# events that never reach the changed material come out identical.
+physics.producers.g4run.seedFromEventID : true

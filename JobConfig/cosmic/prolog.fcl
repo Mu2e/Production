@@ -410,4 +410,16 @@ CosmicTargetRegion : {
   zMax         : 8530.
   margin       : 250.
 }
+# CosmicTargetRegionR500 (S1TargetRegionSkimR500.fcl, S2ResamplerSplitMainOutsideTargetRegionR500.fcl): a smaller
+# region for the official split cosmic background, whose target and outside datasets add up to the unfiltered main
+# stream. A solid cylinder of radius 500 mm over Mu2e z 5338-6404, which holds every 49-foil stopping-target stack
+# with foil radii up to 250 mm. With the 250 mm margin its reach (750 mm) still passes the outer proton absorber's
+# wall at the target (r 520-610 mm), so knock-ons made there stay on the target side. It keeps 6.8% of the draws.
+# Studies of target designs rerun only the target side; the outside side does not change with the design.
+CosmicTargetRegionR500 : {
+  @table::CosmicTargetRegion
+  radius : 500.
+  zMin   : 5338.
+  zMax   : 6404.
+}
 END_PROLOG
