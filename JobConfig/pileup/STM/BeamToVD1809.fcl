@@ -121,3 +121,7 @@ physics.producers.g4run.inputs: {
 # comment out of MT issue #include "Production/JobConfig/common/MT.fcl"
 #include "Production/JobConfig/common/epilog.fcl"
 #include "Production/JobConfig/pileup/epilog.fcl"
+# No Mu2eG4CommonCut for STM: pileup/epilog.fcl above kills e+/e- below 1 MeV in the TS,
+# DS2Vacuum and HallAir, which removes the low-energy electrons the STM studies. This line
+# must come AFTER that include, or the epilog's cut overwrites it.
+physics.producers.g4run.Mu2eG4CommonCut: {}
