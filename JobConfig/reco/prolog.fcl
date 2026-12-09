@@ -418,6 +418,7 @@ Reconstruction.RegrowOutput : {
     "keep mu2e::IntensityInfo*_*_*_*",
     "keep *_SelectReco_*_*",
     "keep mu2e::KalSeed*_KKDe_*_*",
+    "keep mu2e::TrkMaterialTransits_KKDe_*_*",
     "keep mu2e::KalSeed*_KKLine_*_*",
     "keep mu2e::KalSeed*_*_*_Regrow"
   ]
