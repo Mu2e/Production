@@ -1,0 +1,6 @@
+# S2ResamplerSplitMuDIF.fcl with the fast settings for relative comparisons (CosmicSplitFast in prolog.fcl): no
+# tracker fix. Then run S2FamilySplitMuDIF.fcl as usual.
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2ResamplerSplitMuDIF.fcl"
+physics.producers.g4run.Mu2eG4CommonCut : @local::CosmicSplitFast.softKillCut
+physics.producers.g4run.physics.minRangeRegionCuts.TrackerMother : @local::CosmicSplitFast.trackerRangeCut

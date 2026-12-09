@@ -1,0 +1,8 @@
+# S1TargetRegionSkim.fcl with the smaller region CosmicTargetRegionR500 (prolog.fcl): the skim behind the target
+# dataset of the official split cosmic background. It keeps 6.8% of the stage-1 events. Skim one stage-1 file per
+# job: stage 2 needs one stage-1 SubRun per input file. Resample it with S2ResamplerSplitMainTargetRegionSkim.fcl;
+# the matching outside dataset is S2ResamplerSplitMainOutsideTargetRegionR500.fcl on the full stage-1 files.
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S1TargetRegionSkim.fcl"
+physics.filters.targetRegionFilter : @local::CosmicTargetRegionR500
+physics.filters.targetRegionFilter.genParticles : "generate"
