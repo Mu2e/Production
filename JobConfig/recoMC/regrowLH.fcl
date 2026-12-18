@@ -5,3 +5,4 @@
 physics.filters.RegrowLH.KalSeedMCAssns : "SelectReco"
 physics.filters.RegrowLH.CopyKalSeedMCs : false
 outputs.RegrowOutput.fileName: "mcs.owner.RegrowLH.version.sequencer.art"
+outputs.RegrowOutput.outputCommands : [ @sequence::outputs.RegrowOutput.outputCommands, "keep *_compressRecoMCs_*_*" ]

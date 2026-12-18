@@ -4,3 +4,4 @@
 #include "Production/JobConfig/reco/regrowKL.fcl"
 Reconstruction.producers.RegrowKL.KalSeedMCAssns : "SelectReco"
 outputs.RegrowOutput.fileName: "mcs.owner.RegrowKL.version.sequencer.art"
+outputs.RegrowOutput.outputCommands : [ @sequence::outputs.RegrowOutput.outputCommands, "keep *_compressRecoMCs_*_*" ]
