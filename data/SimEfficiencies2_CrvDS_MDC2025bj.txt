@@ -1,0 +1,25 @@
+TABLE SimEfficiencies2 1430-1439
+# CRV-above-DS geometry (CRV-T modules moved above the DS, Offline geom_run1_a_crvds, SimJob MDC2025bj).
+# Stage-2 pileup rows replaced from campaigns 614-617 (MDC2025bj, all jobs landed): numerator = events in the
+# *CrvDSCat dataset, denominator = jobs x draws per job. Every other row is copied from Sim_best v2_0 (cid 207).
+# tag,numerator,denominator,eff
+MuBeamCat,213816,100000000,0.00213816
+EleBeamCat,5532579,100000000,0.05532579
+NeutralsCat,53426053,100000000,0.53426053
+MuminusStopsCat,1435092,4000000000,0.000358773
+MuplusStopsCat,7578,4000000000,0.0000018945
+MuBeamFlashCat,2142584,400000000,0.00535646
+EleBeamFlashCat,222694,2000000000,0.000111347
+NeutralsFlashCat,3295658,5360000000,0.0006148615672
+MuStopPileupCat,7498819,200000000,0.037494095
+EarlyMuBeamFlashCat,113078,400000000,0.000282695
+EarlyEleBeamFlashCat,8509,2000000000,4.2545e-06
+EarlyNeutralsFlashCat,188779,5360000000,3.521996269e-05
+IPAStopsCat,22519,3584800000,0.00000628180093729078
+PiBeamCat,1880093,1000000000,0.001880093
+PiTargetStops,41324703,80000000,0.5165587875
+PiMinusFilter,6634478,80000000,0.082930975
+PhysicalPionStops,2392956,10000000000,0.0002392956
+PiTotalLifeimeWeight_filter,0,0,38536.77997060446
+PiSelectedLifeimeWeight_filter,0,0,102.25254283016558
+PiSelectedLifeimeWeight_sampler,0,0,2393.604874337749
