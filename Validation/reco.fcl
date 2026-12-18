@@ -40,3 +40,8 @@ services.TimeTracker.printSummary: true
 services.TFileService.fileName : "nts.owner.val-reco.dsconf.seq.root"
 
 #include "Production/Validation/database.fcl"
+# The nightly reco inputs (Validation/nightly/reco_NN.fcl) are Run 1A realistic-tracker
+# samples (MDC2025bi_best_v2_0): reconstruct them with the matching tracker conditions.
+# Sim_best v2_0 covers runs from 1400 on only, so this is set here and not in database.fcl,
+# which the jobs on older MDC2020 inputs (ceMix, pileup, Trigger, MDS) also include.
+services.DbService.version: v2_0
