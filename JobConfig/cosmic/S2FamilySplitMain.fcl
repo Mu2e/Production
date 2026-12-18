@@ -1,0 +1,28 @@
+# Second step of split cosmic stage 2, main stream (after S2ResamplerSplitMain.fcl): FamilySplitSource writes each
+# stage-2 event without its split families (event number * stride, weight 1 minus the families' weights, which can
+# be negative) and one event per family (event number * stride + j, the family's weight), and drops muon decays in
+# flight (S2FamilySplitMuDIF.fcl provides them). Only events passing the CosmicSignal selection of SpillSplitter.fcl
+# are written: the output is the split CosmicSignal dataset (README, "Split cosmic samples"). For a test,
+# outputs.PrimaryOutput.SelectEvents : [] writes every event.
+# Yuri Oksuzian, 2026
+#include "Offline/fcl/standardServices.fcl"
+#include "Production/JobConfig/cosmic/prolog.fcl"
+# the stage-2 process name: the source re-creates the products under their stage-2 names, so that their
+# ProductIDs, and the art::Ptr to them, stay valid
+process_name : CosmicS2
+source : @local::CosmicSplit.splitter
+services : { @table::Services.Core scheduler : { wantSummary : true } }
+physics : {
+  filters : { signalCut : @local::CosmicSplitSignalCut }
+  SignalPath : [ signalCut ]
+  trigger_paths : [ SignalPath ]
+  EndPath : [ PrimaryOutput ]
+  end_paths : [ EndPath ]
+}
+outputs : {
+  PrimaryOutput : {
+    module_type : RootOutput
+    fileName : "dts.owner.CosmicSplitSignal.version.sequencer.art"
+    SelectEvents : [ SignalPath ]
+  }
+}

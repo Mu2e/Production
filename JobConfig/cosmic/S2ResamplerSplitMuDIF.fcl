@@ -1,0 +1,9 @@
+# Cosmic stage 2 with secondary splitting, muon decay-in-flight (MuDIF) stream: as S2ResamplerSplitMain.fcl, but
+# every muon decays within CosmicSplitDecayWindow ns of its proper time (a stage-2 muon starts at 0), 44 times more
+# decays in flight for 50 ns, and each decay in flight is made CosmicSplitDecayCopies times. Then run
+# S2FamilySplitMuDIF.fcl. Use seeds different from the main stream's (mu2ejobfcl sets the seed from the job index,
+# so give the two streams different indices).
+# Yuri Oksuzian, 2026
+#include "Production/JobConfig/cosmic/S2ResamplerSplitMain.fcl"
+physics.producers.g4run.physics.muonMaxPreAssignedDecayProperTime : @local::CosmicSplitDecayWindow
+physics.producers.g4run.physics.processCopies : [ @sequence::CosmicSplit.copies, @sequence::CosmicSplit.decayCopies ]
