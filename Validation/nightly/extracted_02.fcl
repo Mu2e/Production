@@ -1,5 +1,8 @@
 #include "Production/JobConfig/recoMC/Extracted.fcl"
 #include "Production/Validation/database.fcl"
+# the inputs were digitized before Offline v13_45_00 made the Run 1A tracker conditions the default: restore the
+# nominal ones they were made with
+#include "Offline/TrackerConditions/fcl/run2conditions_epilog.fcl"
 
 #----------------------------------------------------------------
 # Code added by generate_fcl:

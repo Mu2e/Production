@@ -3,8 +3,10 @@
 # and its extrapolation to the CRV, and that validates the LoopHelix fits (KKDe, KKUe, KKDmu, KKUmu) on cosmics.
 #
 #include "Production/JobConfig/recoMC/OffSpill.fcl"
-# the inputs are Sim_best v1_1 digis; v1_1 and this v1_5 resolve to identical conditions for their run (1430)
 #include "Production/Validation/database.fcl"
+# the inputs are Run 1A (realistic tracker) digis made with Sim_best v2_0, and recoMC/OffSpill.fcl applies the Run 1A
+# reco settings; database.fcl stays at v1_5 for the jobs that read MDC2020 inputs at runs v2_0 does not cover
+services.DbService.version: v2_0
 #
 # CHFilter gates only the CentralHelix output (every event is still fitted) and passes ~0.5% of off-spill cosmics,
 # too few tracks for the nightly comparison, so pass every event

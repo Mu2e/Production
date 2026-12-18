@@ -13,6 +13,9 @@ END_PROLOG
 process_name : OnSpillTrigger
 services : @local::Services.Reco
 #include "Production/Validation/database.fcl"
+# the inputs are Run 1A (realistic tracker) digis made with Sim_best v2_0; database.fcl stays at v1_5 for the
+# jobs that read MDC2020 inputs at runs v2_0 does not cover
+services.DbService.version: v2_0
 
 source : { module_type : RootInput }
 physics : {
