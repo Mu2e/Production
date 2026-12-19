@@ -1,6 +1,6 @@
 #include "Production/Validation/reco.fcl"
 source.fileNames : [
 "root://fndcadoor.fnal.gov:1094/mu2e/tape/phy-sim/dig/mu2e/CeMLeadingLogMix1BB/MDC2025bi_best_v2_0/art/65/e6/dig.mu2e.CeMLeadingLogMix1BB.MDC2025bi_best_v2_0.001430_00000014.art",
-"root://fndcadoor.fnal.gov:1094/mu2e/tape/phy-sim/dig/mu2e/CePLeadingLogOnSpill/MDC2025bi_best_v2_0/art/d1/a7/dig.mu2e.CePLeadingLogOnSpill.MDC2025bi_best_v2_0.001430_00000004.art"
+"root://fndcadoor.fnal.gov:1094/mu2e/tape/phy-sim/dig/mu2e/CePLeadingLogOnSpill/MDC2025bi_best_v2_0/art/e3/f8/dig.mu2e.CePLeadingLogOnSpill.MDC2025bi_best_v2_0.001430_00000005.art"
 ]
 outputs.LoopHelixOutput.fileName: "reco_09.art"
