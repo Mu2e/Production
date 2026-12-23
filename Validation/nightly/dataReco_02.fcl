@@ -1,0 +1,17 @@
+#
+# Extracted-position reconstruction in the data configuration (JobConfig/reco), which PassN uses for the cosmic data. The
+# nightly extracted jobs run the simulation configuration (JobConfig/recoMC). The input is simulated digis; no MC
+# information is used.
+#
+#include "Production/JobConfig/reco/Extracted.fcl"
+#include "Production/Validation/database.fcl"
+# the input was made with the nominal tracker conditions (as in extracted_00.fcl)
+#include "Offline/TrackerConditions/fcl/run2conditions_epilog.fcl"
+source.fileNames : [
+"root://fndcadoor.fnal.gov:1094/mu2e/tape/phy-sim/dig/mu2e/CosmicCRYExtracted/MDC2025bb_best_v1_5/art/d2/51/dig.mu2e.CosmicCRYExtracted.MDC2025bb_best_v1_5.001400_00000078.art"
+]
+source.maxEvents : 50
+services.scheduler.wantSummary: true
+services.TimeTracker.printSummary: true
+services.TFileService.fileName : "/dev/null"
+outputs.KinematicLineOutput.fileName: "dataReco_02.art"

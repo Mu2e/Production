@@ -1,0 +1,23 @@
+#
+# Off-spill reconstruction in the data configuration (JobConfig/reco), the one for real data. The nightly offSpill jobs
+# run the simulation configuration (JobConfig/recoMC). The input is simulated digis; no MC information is used.
+#
+#include "Production/JobConfig/reco/OffSpill.fcl"
+#include "Production/Validation/database.fcl"
+# the input is Run 1A digis made with Sim_best v2_0
+services.DbService.version: v2_0
+source.fileNames : [
+"root://fndcadoor.fnal.gov:1094/mu2e/tape/phy-sim/dig/mu2e/CosmicSignalOffSpill/MDC2025bi_best_v2_0/art/3d/1e/dig.mu2e.CosmicSignalOffSpill.MDC2025bi_best_v2_0.001430_00000000.art"
+]
+source.maxEvents : 50
+# CHFilter passes ~0.5% of off-spill cosmics: pass every event, so that the modules after it run (as in offSpill.fcl)
+physics.filters.CHFilter : {
+  module_type : FixedFilter
+  ReturnValue : true
+}
+services.scheduler.wantSummary: true
+services.TimeTracker.printSummary: true
+services.TFileService.fileName : "/dev/null"
+# the nightly validates one file per job
+outputs.LoopHelixOutput.fileName : "/dev/null"
+outputs.CentralHelixOutput.fileName: "dataReco_01.art"
