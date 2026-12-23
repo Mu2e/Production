@@ -1,0 +1,16 @@
+#
+# On-spill reconstruction in the data configuration (JobConfig/reco), the one for real data. The other nightly reco jobs
+# run the simulation configuration (JobConfig/recoMC). The input is simulated digis; no MC information is used.
+#
+#include "Production/JobConfig/reco/OnSpill.fcl"
+#include "Production/Validation/database.fcl"
+# the input is Run 1A digis made with Sim_best v2_0
+services.DbService.version: v2_0
+source.fileNames : [
+"root://fndcadoor.fnal.gov:1094/mu2e/tape/phy-sim/dig/mu2e/CeMLeadingLogMix1BB/MDC2025bi_best_v2_0/art/a0/19/dig.mu2e.CeMLeadingLogMix1BB.MDC2025bi_best_v2_0.001430_00000000.art"
+]
+source.maxEvents : 50
+services.scheduler.wantSummary: true
+services.TimeTracker.printSummary: true
+services.TFileService.fileName : "/dev/null"
+outputs.LoopHelixOutput.fileName: "dataReco_00.art"
