@@ -42,6 +42,9 @@ outputs.Output.fileName : "dig.owner.val-trigger.dsconf.seq.art"
 
 physics.trigger_paths : [@sequence::Trig_valMenu.trigger_paths]
 #include "mu2e-trig-config/core/trigDigiInputsEpilog.fcl"
+# The trigger reads the makeSD digis from the input file: don't let its tracker unpacker (makeSD,
+# mu2e-trig-config/core/trigOnDigisEpilog.fcl) replace them with an empty collection
+physics.producers.makeSD : { module_type : NullProducer }
 
 
 #include "Production/JobConfig/common/epilog.fcl"
