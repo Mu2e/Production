@@ -1,0 +1,24 @@
+TABLE SimEfficiencies2 1430-1439
+# Pileup from the Stickman production target, for the Run 1A geometry with five CRV-T modules above the DS and
+# without the proton absorbers and the TSdA: Offline geom_run1_a_crvds_noabsorbers_noTSdA.txt, SimJob MDC2025bm.
+# Numerator = events in the dataset, denominator = generated events (dh.gencount): protons for the first three
+# rows, resampler draws for the others.
+#   MuBeamCat, EleBeamCat, NeutralsCat, MuminusStopsCat, MuplusStopsCat: sim.mu2e.<tag>.MDC2025bm.art
+#   *FlashCat and MuStopPileupCat: dts.mu2e.<component>CrvDSNoAbsCat.MDC2025bm-001.art
+# The muon stops were simulated without the target stop prescale. The mixing multiplies by
+# Pileup.MuminusTargetStopPrescale (1000), so the denominator of the two stop rows is 1000 x 10,000,000 draws.
+# There are no IPA or pion rows: those stages were not simulated with this target and geometry, and a job that
+# asks for one of them must fail.
+# tag,numerator,denominator,eff
+MuBeamCat,203532,100000000,0.00203532
+EleBeamCat,6037752,100000000,0.06037752
+NeutralsCat,49939199,100000000,0.49939199
+MuminusStopsCat,3499291,10000000000,0.0003499291
+MuplusStopsCat,15362,10000000000,0.0000015362
+MuBeamFlashCat,2064199,400000000,0.0051604975
+EleBeamFlashCat,231664,2000000000,0.000115832
+NeutralsFlashCat,3443366,5360000000,0.000642419029851
+MuStopPileupCat,9720913,200000000,0.048604565
+EarlyMuBeamFlashCat,108131,400000000,0.0002703275
+EarlyEleBeamFlashCat,8064,2000000000,0.000004032
+EarlyNeutralsFlashCat,197818,5360000000,0.0000369063432836
