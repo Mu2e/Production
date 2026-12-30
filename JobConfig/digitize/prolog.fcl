@@ -43,6 +43,9 @@ Digitize: {
     # The trigger's EWMProducer decodes the CFO data, which simulation doesn't have. Keep the simulated
     # event window marker, which also makes the EventHeader, under the label the trigger reads
     EWMProducer : @local::CommonMC.DigiProducers.EWMProducer
+    # The trigger's makeSD unpacks tracker fragments, which simulation doesn't have. Keep the
+    # simulated straw digitizer under the label the trigger reads
+    makeSD : @local::TrackerMC.DigiProducers.makeSD
     compressDigiMCs : {
       module_type : CompressDigiMCs
       strawDigiMCTag : @local::DigiCompressionTags.commonStrawDigiMCTag

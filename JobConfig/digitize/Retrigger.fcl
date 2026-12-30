@@ -26,8 +26,6 @@ physics : {
   @table::TrigSequences
   OutputPath : [ Output ]
 }
-# don't remake digis
-physics.producers.TrigMakeSD : { module_type : NullProducer }
 # save all triggerable events
 physics.TriggerablePath : [ TriggerableTrigger ]
 physics.trigger_paths : [ TriggerablePath, @sequence::Trig_physMenu.trigger_paths ]
@@ -37,3 +35,5 @@ end_paths : [ OutputPath ]
 
 #include "Production/JobConfig/common/epilog.fcl"
 #include "mu2e-trig-config/core/trigDigiInputsEpilog.fcl"
+# don't remake digis: the trigger reads the makeSD digis from the input file
+#include "mu2e-trig-config/core/trigOnDigisEpilog.fcl"
